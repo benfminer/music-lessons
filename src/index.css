@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter-tight';
+@import './music.css';
+
+@font-face {
+  font-family: 'Bravura';
+  src: url('/fonts/Bravura.woff2') format('woff2');
+  font-display: block;
+}
+
+/* Light, Rivian-inspired: white space, near-black type, one warm accent used sparingly. */
+@theme {
+  --color-bg: #ffffff;
+  --color-panel: #f4f4f2;
+  --color-panel-2: #e9e9e6;
+  --color-line: #e3e3df;
+  --color-text: #151515;
+  --color-soft: #6b6b68;
+  --color-paper: #f7f7f4;
+  --color-ink: #151515;
+  --color-ink-soft: #6b6b68;
+  --color-accent: #f5a800;
+  /* accent dark enough to read as text on white */
+  --color-accent-ink: #94650a;
+  --color-good: #138a52;
+  --color-bad: #d0443a;
+  --color-hint: #6450d6;
+
+  --font-display: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-ui: 'Inter Tight Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-ui);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-pop: pop 0.5s var(--ease-out-soft);
+  --animate-fade-up: fade-up 0.6s var(--ease-out-soft) both;
+  --animate-shake: shake 0.4s ease-in-out;
+
+  @keyframes pop {
+    0% { transform: scale(0.85); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fade-up {
+    from { transform: translateY(14px); opacity: 0; }
+  }
+  @keyframes shake {
+    20%, 60% { transform: translateX(-5px); }
+    40%, 80% { transform: translateX(5px); }
+  }
+}
+
+:root {
+  color-scheme: light;
+  /* used inside SVG (music.css) */
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-soft);
+  --accent: var(--color-accent);
+  --good: var(--color-good);
+  --bad: var(--color-bad);
+  --hint: var(--color-hint);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Rivian-style headings: semibold, tightly tracked */
+.font-display {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+/* stagger children in on first paint */
+.stagger > * {
+  animation: fade-up 0.7s var(--ease-out-soft) both;
+}
+.stagger > *:nth-child(2) { animation-delay: 0.06s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.18s; }
+.stagger > *:nth-child(5) { animation-delay: 0.24s; }
+.stagger > *:nth-child(n + 6) { animation-delay: 0.3s; }
+
+/* smooth cross-fade between pages (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: var(--ease-out-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

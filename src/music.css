@@ -1,0 +1,35 @@
+/* SVG notation and keyboard states. Kept as plain CSS because these style
+   SVG fills/strokes and state combinations that Tailwind handles poorly. */
+
+.staff { margin: 0 auto; width: 100%; height: auto; display: block; user-select: none; touch-action: none; overflow: hidden; }
+.staff .glyph { font-family: 'Bravura', serif; fill: var(--ink); pointer-events: none; }
+.staff-line, .ledger, .staff-bar, .stem { stroke: var(--ink); stroke-width: 1.15; }
+.staff-editable { cursor: crosshair; }
+
+.staff-glow { fill: var(--hint); opacity: 0.32; animation: glow-pulse 1.6s ease-in-out infinite; }
+@keyframes glow-pulse { 50% { opacity: 0.6; } }
+
+.note-name { font: 600 9px var(--font-ui); fill: var(--ink-soft); letter-spacing: 0.02em; }
+
+.head { transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.head.clickable { cursor: grab; }
+.head.clickable:hover .glyph, .head.clickable:focus-visible .glyph { fill: var(--accent); }
+.head:focus { outline: none; }
+
+.note.active .glyph, .head.active .glyph, .note.selected .glyph { fill: var(--accent); }
+.note.active .stem, .note.active .ledger { stroke: var(--accent); }
+.note.correct .glyph, .head.correct .glyph { fill: var(--good); }
+.note.correct .stem, .note.correct .ledger { stroke: var(--good); }
+.note.wrong .glyph, .head.wrong .glyph { fill: var(--bad); }
+.note.wrong .stem, .note.wrong .ledger { stroke: var(--bad); }
+.note.hint .glyph, .head.hint .glyph { fill: var(--hint); }
+.note.reference { opacity: 0.8; }
+.note.reference .glyph { fill: var(--hint); }
+.note.reference .ledger, .note.reference .stem { stroke: var(--hint); }
+.note.ghost { opacity: 0.38; }
+.note.ghost .glyph { fill: var(--accent); }
+.note.ghost .stem, .note.ghost .ledger { stroke: var(--accent); }
+.note.muted { opacity: 0.3; }
+
+.drop-in { animation: drop-in 0.55s cubic-bezier(0.25, 1.4, 0.5, 1) both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-26px); } }
