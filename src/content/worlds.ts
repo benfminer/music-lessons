@@ -1,4 +1,5 @@
 import type { ExerciseSpec } from '../exercises/types'
+import { COMPOSE_KEYS } from '../theory/harmony'
 import { DRILLED_KEYS } from '../theory/keys'
 import type { World } from './types'
 
@@ -331,6 +332,69 @@ export const WORLDS: World[] = [
               [{ type: 'nextOnCircle', keys: ['C', 'G', 'D', 'A'], dir: 'cw' }, { type: 'nextOnCircle', keys: ['C', 'F', 'Bb', 'Eb'], dir: 'ccw' }],
               [{ type: 'findKey', clef: 'treble', key: 'D', pool: ['F4', 'C5', 'D5', 'F5', 'A4'] }, { type: 'findKey', clef: 'bass', key: 'F', pool: ['B2', 'F3', 'A2', 'D3', 'B3'] }, { type: 'findKey', clef: 'treble', key: 'Bb', pool: ['B4', 'E5', 'D5', 'F4', 'E4'] }],
             ),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'compose',
+    title: 'Composing with Melody and Chords',
+    subtitle: 'Write your own tune over real chords',
+    requires: 'keys',
+    levels: [
+      {
+        id: 'compose-chords',
+        title: 'Chords that live in a key',
+        blurb: 'Stack every other scale note and you get seven chords. Three of them do most of the work.',
+        minutes: 5,
+        steps: [
+          { kind: 'demo', title: 'Seven chords from one scale', text: 'Start on any note of the scale, skip one, take one, skip one, take one. That gives a chord built only from notes in the key. Number them I to VII and you can talk about chords in any key at once.', demo: 'keyChords', tries: ['Click through I to vii°. Which ones sound bright, which sound darker?', 'Switch to G. The numerals stay put while the letter names change.', 'Find the three major chords. They are I, IV and V in every major key.'] },
+          { kind: 'practice', title: 'Name the numeral', slots: times(6, { type: 'nameNumeral', keys: COMPOSE_KEYS, numerals: ['I', 'IV', 'V', 'vi', 'ii'] }) },
+          { kind: 'practice', title: 'Build the home team', slots: [{ type: 'buildChord', roots: ['C4', 'F4', 'G4'], qualities: ['major'] }, { type: 'buildChord', roots: ['G4', 'C4', 'D4'], qualities: ['major'] }] },
+        ],
+      },
+      {
+        id: 'compose-progressions',
+        title: 'Progressions and endings',
+        blurb: 'Chords in a row tell a little story. How it ends decides whether it sounds finished.',
+        minutes: 5,
+        steps: [
+          { kind: 'demo', title: 'Leave home, come back', text: 'A progression is a row of chords. Songs leave I, wander, build tension on V, and come home to I. Stop on V instead and it sounds like a question.', demo: 'progression', tries: ['Play I–IV–V–I, then change the last chord to V. What changed?', 'Turn on Loop and play I–V–vi–IV. Recognize it?', 'Swap the IV in the classic for ii. Still works?'] },
+          { kind: 'practice', title: 'Finished or a question?', slots: times(6, { type: 'cadenceEar', keys: COMPOSE_KEYS, endings: [['I', 'IV', 'V', 'I'], ['I', 'vi', 'IV', 'V'], ['I', 'IV', 'I', 'V'], ['vi', 'IV', 'V', 'I'], ['I', 'ii', 'V', 'I'], ['I', 'V', 'IV', 'V']] }) },
+        ],
+      },
+      {
+        id: 'compose-melody',
+        title: 'Melody over chords',
+        blurb: 'Land on a chord note on beat 1, and use the notes in between to get there.',
+        minutes: 5,
+        steps: [
+          { kind: 'demo', title: 'Chord notes on the strong beat', text: 'Beat 1 is the strongest beat in the bar. When the melody note there belongs to the chord, melody and chords sound locked together. The notes between are passing notes, and they can be anything in the key.', demo: 'chordTones', tries: ['Play it. Every green note is in the chord above it.', 'Turn on the nudge and play again. Every bar now starts with a rub.', 'Try it in F. Same shape, same green notes.'] },
+          { kind: 'practice', title: 'Pick the beat-1 note', slots: times(6, { type: 'fitNote', keys: COMPOSE_KEYS, numerals: ['I', 'IV', 'V', 'vi'] }) },
+        ],
+      },
+      {
+        id: 'compose-phrases',
+        title: 'Question and answer',
+        blurb: 'Most tunes come in pairs: a phrase that asks, and one that answers.',
+        minutes: 5,
+        steps: [
+          { kind: 'demo', title: 'Ask, then answer', text: 'The first four bars end on V with the melody on a V-chord note, so they sound open. The next four start the same way, then end on I with the melody on the home note. That is a complete musical sentence.', demo: 'questionAnswer', tries: ['Play the question on its own. Does it feel finished?', 'Play both. Where does the answer copy the question?', 'Change the answer’s last note and listen to the ending fall apart.'] },
+          { kind: 'practice', title: 'Finish the answer', slots: times(4, { type: 'endPhrase', keys: COMPOSE_KEYS }) },
+        ],
+      },
+      {
+        id: 'compose-write',
+        title: 'Write your own',
+        blurb: 'Eight bars over real chords, with a teacher looking over your shoulder.',
+        minutes: 10,
+        steps: [
+          {
+            kind: 'compose',
+            title: 'Your first piece',
+            text: 'Pick a key and a set of chords, then write 8 bars. Aim for a chord note on each beat 1, mostly steps, bar 4 resting on the V chord, and bar 8 landing on the home note. Get feedback whenever you like. It is advice, not a grade.',
+            keys: COMPOSE_KEYS,
           },
         ],
       },

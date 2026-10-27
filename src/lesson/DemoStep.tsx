@@ -8,11 +8,15 @@ import { ChordTool } from '../tools/ChordTool'
 import { IntervalTool } from '../tools/IntervalTool'
 import { ScaleTool } from '../tools/ScaleTool'
 import { BeatDemo } from './demos/BeatDemo'
+import { ChordTonesDemo } from './demos/ChordTonesDemo'
 import { CircleDemo } from './demos/CircleDemo'
+import { KeyChordsDemo } from './demos/KeyChordsDemo'
 import { KeyScaleDemo } from './demos/KeyScaleDemo'
 import { KeySignatureDemo } from './demos/KeySignatureDemo'
 import { MajorMinorDemo } from './demos/MajorMinorDemo'
 import { NoteValuesDemo } from './demos/NoteValuesDemo'
+import { ProgressionDemo } from './demos/ProgressionDemo'
+import { QuestionAnswerDemo } from './demos/QuestionAnswerDemo'
 import { StaffMapDemo } from './demos/StaffMapDemo'
 import { StepsDemo } from './demos/StepsDemo'
 
@@ -30,6 +34,10 @@ const DEMOS: Record<DemoId, () => ReactNode> = {
   keySignature: () => <KeySignatureDemo />,
   circleSharps: () => <CircleDemo focus="sharps" />,
   circleFlats: () => <CircleDemo focus="flats" />,
+  keyChords: () => <KeyChordsDemo />,
+  progression: () => <ProgressionDemo />,
+  chordTones: () => <ChordTonesDemo />,
+  questionAnswer: () => <QuestionAnswerDemo />,
 }
 
 export interface DemoStepProps {

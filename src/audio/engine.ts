@@ -120,6 +120,8 @@ export interface SeqItem {
   beat: number
   /** length, in beats */
   length: number
+  /** 0..1, softer for backing chords under a melody */
+  velocity?: number
 }
 
 export interface SequenceOptions {
@@ -166,7 +168,7 @@ export async function playSequence(opts: SequenceOptions): Promise<{ startOffset
   opts.items.forEach((item, index) => {
     t.schedule((time) => {
       if (item.pitches.length) {
-        item.pitches.forEach((p) => sampler!.triggerAttackRelease(noteName(p), Math.max(0.15, item.length * spb * 0.95), time))
+        item.pitches.forEach((p) => sampler!.triggerAttackRelease(noteName(p), Math.max(0.15, item.length * spb * 0.95), time, item.velocity))
       }
       draw.schedule(() => {
         if (myRun !== runId) return

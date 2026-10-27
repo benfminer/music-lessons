@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { ChordQuality } from '../theory/chords'
+import type { Numeral } from '../theory/harmony'
 import type { DurationValue } from '../theory/rhythm'
 import type { ScaleType } from '../theory/scales'
 import type { Clef } from '../theory/staff'
@@ -20,6 +21,11 @@ export type ExerciseSpec =
   | { type: 'nameKey'; keys: string[]; clef: Clef }
   | { type: 'keyAccidentals'; keys: string[] }
   | { type: 'nextOnCircle'; keys: string[]; dir: 'cw' | 'ccw' }
+  | { type: 'nameNumeral'; keys: string[]; numerals: Numeral[] }
+  // `endings`: four-chord phrases to play; the learner says whether each sounds finished
+  | { type: 'cadenceEar'; keys: string[]; endings: Numeral[][] }
+  | { type: 'fitNote'; keys: string[]; numerals: Numeral[] }
+  | { type: 'endPhrase'; keys: string[] }
 
 export type ExerciseType = ExerciseSpec['type']
 

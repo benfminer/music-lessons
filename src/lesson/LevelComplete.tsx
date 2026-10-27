@@ -34,6 +34,9 @@ export function LevelComplete({ level, result, nextId, onReplay }: LevelComplete
   const go = nextId ? `/lesson/${nextId}` : '/'
   useNextKey(() => navigate(go, { viewTransition: true }))
   const pct = Math.round(result.accuracy * 100)
+  // a level with nothing to grade (like writing your own piece) just shows that it's done
+  const graded = result.total > 0
+  const time = `${Math.floor(result.timeMs / 60000)}:${String(Math.floor(result.timeMs / 1000) % 60).padStart(2, '0')}`
   const improvement = result.prevAccuracy > 0 && result.accuracy > result.prevAccuracy ? Math.round((result.accuracy - result.prevAccuracy) * 100) : 0
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center" data-testid="level-complete">
@@ -46,15 +49,21 @@ export function LevelComplete({ level, result, nextId, onReplay }: LevelComplete
           </span>
         ))}
       </div>
-      <div className="grid w-full grid-cols-3 gap-3">
-        <Stat label="Clean answers" value={`${result.clean}/${result.total}`} />
-        <Stat label="Accuracy" value={`${pct}%`} />
-        <Stat label="Time" value={`${Math.floor(result.timeMs / 60000)}:${String(Math.floor(result.timeMs / 1000) % 60).padStart(2, '0')}`} />
-      </div>
+      {graded ? (
+        <div className="grid w-full grid-cols-3 gap-3">
+          <Stat label="Clean answers" value={`${result.clean}/${result.total}`} />
+          <Stat label="Accuracy" value={`${pct}%`} />
+          <Stat label="Time" value={time} />
+        </div>
+      ) : (
+        <div className="w-full max-w-40"><Stat label="Time" value={time} /></div>
+      )}
       {result.newBest && result.prevAccuracy > 0 && (
         <p className="rounded-full bg-good/15 px-4 py-1.5 text-sm font-semibold text-good">New personal best{improvement ? `: up ${improvement} points` : ''}</p>
       )}
-      <p className="text-soft">{MESSAGES[result.stars]} Stars count only answers you got on the first try without hints.</p>
+      <p className="text-soft">
+        {graded ? `${MESSAGES[result.stars]} Stars count only answers you got on the first try without hints.` : 'You wrote a complete piece. Replay the level any time to write another one.'}
+      </p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={onReplay}>Replay level</Button>
         <Link to="/playground"><Button variant="ghost">Free play</Button></Link>

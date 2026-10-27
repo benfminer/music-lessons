@@ -10,6 +10,8 @@
 @keyframes glow-pulse { 50% { opacity: 0.6; } }
 
 .note-name { font: 600 9px var(--font-ui); fill: var(--ink-soft); letter-spacing: 0.02em; }
+.staff-chord { font: 700 11px var(--font-ui); fill: var(--hint); transition: fill 0.2s; }
+.staff-chord-active { fill: var(--accent); }
 
 .head { transition: transform 0.28s cubic-bezier(0.3, 1.4, 0.5, 1); }
 .head.clickable { cursor: grab; }

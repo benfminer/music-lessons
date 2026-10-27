@@ -5,6 +5,7 @@ import { levelAfter, levelUnlocked } from '../content/progress'
 import { findLevel } from '../content/worlds'
 import { PracticeSession } from '../exercises/PracticeSession'
 import type { SessionSummary } from '../exercises/usePracticeSession'
+import { ComposeStep } from '../lesson/compose/ComposeStep'
 import { DemoStep } from '../lesson/DemoStep'
 import { LevelComplete, type LevelResult } from '../lesson/LevelComplete'
 import { RevealStep } from '../lesson/RevealStep'
@@ -38,7 +39,7 @@ export function LessonPage() {
       return
     }
     const accuracy = next.total ? next.clean / next.total : 1
-    const r = finishLevel(id, accuracy, next.ms)
+    const r = finishLevel(id, accuracy, next.ms, next.total > 0)
     setResult({ ...r, accuracy, timeMs: next.ms, clean: next.clean, total: next.total })
   }
 
@@ -53,7 +54,7 @@ export function LessonPage() {
           <Link to="/" className="text-sm text-soft hover:text-text">← Journey</Link>
           <div className="flex items-center gap-1.5" aria-label={`Step ${place.step + 1} of ${level.steps.length}`}>
             {level.steps.map((s, i) => (
-              <button key={i} type="button" disabled={i >= place.step || s.kind === 'practice'} onClick={() => setReview(i)}
+              <button key={i} type="button" disabled={i >= place.step || s.kind === 'practice' || s.kind === 'compose'} onClick={() => setReview(i)}
                 title={s.title} aria-label={`Go to step ${i + 1}: ${s.title}`}
                 className={`h-2 rounded-full transition-all ${i === current ? 'w-8 bg-accent' : i < place.step ? 'w-4 bg-good hover:bg-good/70' : 'w-4 bg-line'}`} />
             ))}
@@ -69,6 +70,7 @@ export function LessonPage() {
         {step.kind === 'reveal' && <RevealStep step={step} onDone={() => (review !== null ? setReview(null) : advance())} />}
         {step.kind === 'demo' && <DemoStep step={step} onDone={() => (review !== null ? setReview(null) : advance())} />}
         {step.kind === 'practice' && <PracticeSession slots={step.slots} onFinish={advance} />}
+        {step.kind === 'compose' && <ComposeStep step={step} onDone={() => advance()} />}
       </div>
     </div>
   )

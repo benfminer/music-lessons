@@ -2,6 +2,7 @@ import { useRef } from 'react'
 
 // px per SVG unit at most, so short staves don't balloon to fill wide screens
 const MAX_SCALE = 2.3
+import { applyKey } from '../../theory/keys'
 import { pitchAtPosition, type Clef } from '../../theory/staff'
 import type { Pitch } from '../../theory/pitch'
 import { measureBreaks } from '../../theory/rhythm'
@@ -10,6 +11,9 @@ import { KeySig, keySigWidth } from './KeySig'
 import { NoteGlyph } from './NoteGlyph'
 import type { StaffNote } from './types'
 import { useStaffPointer } from './useStaffPointer'
+
+/** room one chord name needs before the next can start */
+const CHORD_LABEL_W = 5 * S
 
 export interface StaffProps {
   clef: Clef
@@ -36,6 +40,10 @@ export interface StaffProps {
   hoverNames?: boolean
   /** cap on px per SVG unit, for compact staves */
   maxScale?: number
+  /** chord name printed above each bar (needs timeSig); only bars that have started are labeled */
+  chordLabels?: string[]
+  /** bar whose chord label is lit */
+  activeBar?: number | null
 }
 
 export function Staff(props: StaffProps) {
@@ -55,6 +63,15 @@ export function Staff(props: StaffProps) {
   const lineYs = [0, 2, 4, 6, 8].map(yOf)
   const bars = timeSig ? measureBreaks(notes.map((n) => ({ dur: n.dur ?? { value: 'q' } })), timeSig[0] * (4 / timeSig[1])) : []
   const interactive = !!(props.onNoteClick || props.onMove)
+  // chord names start at each bar line, nudged right when a short bar would make two of them collide
+  const chordXs: number[] = []
+  props.chordLabels?.forEach((_, b) => {
+    if (b > 0 && bars[b - 1] === undefined) return
+    const atBar = b === 0 ? x0 : (slotX(bars[b - 1]) + slotX(bars[b - 1] + 1)) / 2 + HEAD_W.other / 2 + 0.6 * S
+    chordXs.push(b === 0 ? atBar : Math.max(atBar, chordXs[b - 1] + CHORD_LABEL_W))
+  })
+  // with a key signature and no accidental chosen, the hover note is named the way the key plays it (F in G = F♯)
+  const hoverPitch = (p: Pitch) => (props.keySig && !addAccidental ? applyKey(p, props.keySig) : p)
 
   return (
     <svg
@@ -99,6 +116,12 @@ export function Staff(props: StaffProps) {
         return <line key={`b${i}`} className="staff-bar" x1={x} x2={x} y1={lineYs[4]} y2={lineYs[0]} />
       })}
 
+      {chordXs.map((x, b) => (
+        <text key={`c${b}`} className={`staff-chord ${props.activeBar === b ? 'staff-chord-active' : ''}`} x={x} y={1.6 * S} data-testid="staff-chord">
+          {props.chordLabels![b]}
+        </text>
+      ))}
+
       {notes.map((note, i) => (
         <NoteGlyph
           key={note.id}
@@ -119,8 +142,9 @@ export function Staff(props: StaffProps) {
       {editable && ptr.hoverPos !== null && !ptr.dragging && !preview && (
         <g pointerEvents="none">
           <NoteGlyph
-            note={{ id: 'hover', pitches: [pitchAtPosition(ptr.hoverPos, clef, addAccidental)], dur: { value: 'q' }, state: 'ghost' }}
+            note={{ id: 'hover', pitches: [hoverPitch(pitchAtPosition(ptr.hoverPos, clef, addAccidental))], dur: { value: 'q' }, state: 'ghost' }}
             clef={clef}
+            keySig={props.keySig}
             x={slotX(notes.length)}
             showName={props.hoverNames ?? true}
             interactive={false}

@@ -30,6 +30,8 @@ const PAGES: [string, (p: Page) => Promise<void>][] = [
   ['/daily', async () => {}],
   // the Keys world, with everything unlocked
   ...['keys-why', 'keys-signature', 'keys-sharps', 'keys-flats', 'keys-check'].map((id) => [`/lesson/${id}`, async () => {}] as [string, (p: Page) => Promise<void>]),
+  // the Composing world: four demos and the write-your-own screen
+  ...['compose-chords', 'compose-progressions', 'compose-melody', 'compose-phrases', 'compose-write'].map((id) => [`/lesson/${id}`, async () => {}] as [string, (p: Page) => Promise<void>]),
 ]
 
 test('no decorative controls: every visible control has a working handler, and no console errors', async ({ page }) => {

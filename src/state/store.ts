@@ -82,7 +82,8 @@ interface State {
   setSetting: <K extends keyof Settings>(k: K, v: Settings[K]) => void
   recordAnswer: (key: string, correct: boolean, usedHints: boolean) => void
   addPracticeTime: (ms: number) => void
-  finishLevel: (id: string, accuracy: number, timeMs: number) => { stars: number; newBest: boolean; prevAccuracy: number }
+  /** `graded` false for levels with no scored answers (e.g. composing): no "clean run" for those */
+  finishLevel: (id: string, accuracy: number, timeMs: number, graded?: boolean) => { stars: number; newBest: boolean; prevAccuracy: number }
   setLessonPlace: (id: string, place: LessonPlace) => void
   setPlayground: (patch: Partial<State['playground']>) => void
   unlock: (id: string) => void
@@ -163,7 +164,7 @@ export const useStore = create<State>()(
         if (streakInfo(s.days, s.settings.dailyGoalMin).current >= 7) get().unlock('streak-7')
       },
 
-      finishLevel: (id, accuracy, timeMs) => {
+      finishLevel: (id, accuracy, timeMs, graded = true) => {
         const prev = get().levels[id]
         const stars = Math.max(starsFor(accuracy), prev?.stars ?? 0)
         const newBest = !prev || accuracy > prev.bestAccuracy
@@ -182,7 +183,7 @@ export const useStore = create<State>()(
         }))
         get().unlock('first-level')
         if (id === 'keys-check') get().unlock('circle')
-        if (accuracy >= 1) get().unlock('flawless')
+        if (accuracy >= 1 && graded) get().unlock('flawless')
         if (prev && accuracy > prev.bestAccuracy && prev.bestAccuracy < 0.8) get().unlock('comeback')
         return { stars: starsFor(accuracy), newBest, prevAccuracy: prev?.bestAccuracy ?? 0 }
       },
@@ -290,4 +291,5 @@ export const ACHIEVEMENTS: Record<string, { title: string; desc: string }> = {
   'daily-1': { title: 'Daily challenger', desc: 'Completed a daily challenge.' },
   'streak-7': { title: 'A week of music', desc: 'Practiced on 7 days in a row (rest days allowed).' },
   circle: { title: 'Around the circle', desc: 'Finished the circle of fifths checkpoint: all nine key signatures.' },
+  'first-composition': { title: 'Songwriter', desc: 'Wrote and finished your first 8-bar piece over chords.' },
 }
