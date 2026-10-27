@@ -6,6 +6,8 @@ import { applyKey, countFifth, describeSignature, keySignature, nextOnCircle } f
 import { buildScale, stepPattern } from './scales'
 import { beats, gradeTaps, measureBreaks } from './rhythm'
 import { parseMidi } from '../audio/midiParse'
+import { nextReachLow } from '../audio/midiReach'
+import { octaveSlip } from '../exercises/notes/noteLogic'
 import { seeded } from '../exercises/pick'
 import { keyChoices, mirrorKey, signatureTrick } from '../exercises/theory/keyLogic'
 import { describePosition, ledgerLines, pitchAtPosition, staffPosition } from './staff'
@@ -143,6 +145,23 @@ describe('midi', () => {
     expect(parseMidi(new Uint8Array([0x80, 60, 40]))).toEqual({ type: 'off', note: 60, channel: 0 })
     expect(parseMidi(new Uint8Array([0xb0, 64, 127]))).toEqual({ type: 'sustain', down: true })
     expect(parseMidi(new Uint8Array([0xb0, 1, 127]))).toBeNull()
+  })
+
+  it('slides the keyboard reach by whole octaves only when a note falls outside it', () => {
+    expect(nextReachLow(48, 60)).toBe(48)
+    expect(nextReachLow(48, 72)).toBe(48)
+    expect(nextReachLow(48, 73)).toBe(60)
+    expect(nextReachLow(48, 90)).toBe(72)
+    expect(nextReachLow(60, 59)).toBe(48)
+    expect(nextReachLow(60, 30)).toBe(24)
+  })
+
+  it('accepts a right note in the wrong octave with a word about which octave', () => {
+    const e4 = p('E4')
+    expect(octaveSlip(e4, 64)).toBeNull()
+    expect(octaveSlip(e4, 65)).toBeNull()
+    expect(octaveSlip(e4, 52)).toMatch(/one octave lower/)
+    expect(octaveSlip(e4, 88)).toMatch(/2 octaves higher/)
   })
 })
 

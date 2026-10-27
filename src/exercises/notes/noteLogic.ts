@@ -98,3 +98,15 @@ export function keyReminder(p: Pitch, key?: string): string | null {
   const named = p.letter + accidentalSymbol(acc)
   return `The key signature (${keyLabel(key)} major) has ${named}, so every ${p.letter} is played ${named}.`
 }
+
+/**
+ * Played on the USB keyboard: right note, wrong octave counts, with a friendly word about which octave.
+ * Returns that word, or null when it's not just an octave slip. Small keyboards shift octaves easily.
+ */
+export function octaveSlip(target: Pitch, midi: number): string | null {
+  const diff = midi - toMidi(target)
+  if (diff === 0 || diff % 12 !== 0) return null
+  const n = Math.abs(diff / 12)
+  const by = n === 1 ? 'one octave' : `${n} octaves`
+  return `Right note! You played it ${by} ${diff > 0 ? 'higher' : 'lower'} than the one on the staff, which still counts on your keyboard. ${describeOctave(target)}`
+}

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { playNote } from '../audio/engine'
-import { Piano, type KeyState } from '../components/piano/Piano'
+import { Piano, type KeyState, type PressSource } from '../components/piano/Piano'
 import { Staff } from '../components/staff/Staff'
 import { Button, Paper } from '../components/ui/controls'
 import { ArrowIcon, SpeakerIcon } from '../components/ui/icons'
 import { NextHint } from '../components/ui/NextHint'
 import { useNextKey } from '../components/ui/useNextKey'
 import type { Step } from '../content/types'
+import { octaveSlip } from '../exercises/notes/noteLogic'
 import { fromMidi, parsePitch, pitchName, toMidi } from '../theory/pitch'
 import { RANGE } from '../tools/shared'
 
@@ -24,11 +25,13 @@ export function RevealStep({ step, onDone }: RevealProps) {
   const [shown, setShown] = useState(1)
   const [played, setPlayed] = useState(false)
   const [miss, setMiss] = useState<string | null>(null)
+  const [slip, setSlip] = useState<string | null>(null)
   const cur = notes[shown - 1]
   const allDone = shown === notes.length && played
   const nextNote = () => {
     setPlayed(false)
     setMiss(null)
+    setSlip(null)
     setShown((s) => s + 1)
   }
   useNextKey(allDone ? onDone : played ? nextNote : null)
@@ -39,11 +42,13 @@ export function RevealStep({ step, onDone }: RevealProps) {
     // cur.pitch is the stable string form of cur.p
   }, [shown, cur.pitch]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const press = (midi: number) => {
+  const press = (midi: number, source: PressSource) => {
     if (played) return
-    if (midi === toMidi(cur.p)) {
+    const octave = source === 'midi' ? octaveSlip(cur.p, midi) : null
+    if (midi === toMidi(cur.p) || octave) {
       setPlayed(true)
       setMiss(null)
+      setSlip(octave)
     } else {
       setMiss(`That was ${pitchName(fromMidi(midi))}. Look for the glowing key: ${pitchName(cur.p)}.`)
     }
@@ -70,7 +75,7 @@ export function RevealStep({ step, onDone }: RevealProps) {
       </Paper>
 
       <div className={`text-center text-sm font-semibold ${played ? 'text-good' : miss ? 'text-accent-ink' : 'text-text'}`} aria-live="polite">
-        {played ? `That's ${pitchName(cur.p, false)}. ${shown < notes.length ? 'Ready for the next one.' : 'You have played them all.'}` : miss ?? `Your turn: play ${pitchName(cur.p, false)} on the piano (the lit key).`}
+        {played ? `${slip ?? `That's ${pitchName(cur.p, false)}.`} ${shown < notes.length ? 'Ready for the next one.' : 'You have played them all.'}` : miss ?? `Your turn: play ${pitchName(cur.p, false)} on the piano (the lit key).`}
       </div>
 
       <Piano {...RANGE[step.clef]} highlights={highlights} computerKeys onPress={press} />

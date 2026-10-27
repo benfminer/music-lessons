@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { fakeKeyboard, freshStart, key, midiOf, pad, play, seedProgress, targetPitch } from './helpers'
+import { fakeKeyboard, freshStart, key, midiOf, pad, play, pressKey, seedProgress, targetPitch } from './helpers'
 
 test.beforeEach(async ({ page }) => fakeKeyboard(page))
 
@@ -106,4 +106,42 @@ test('a whole lesson without the mouse: keys answer, pads and Enter move on', as
   await page.waitForTimeout(700)
   await pad(page)
   await expect(page).toHaveURL(/\/lesson\/treble-spaces$/)
+})
+
+test('the reach band follows the keyboard octave, and a wrong-octave key on it still counts', async ({ page }) => {
+  await freshStart(page)
+  await page.evaluate(() =>
+    localStorage.setItem('music-lessons', JSON.stringify({ state: { lastLesson: 'treble-lines', lessonPlace: { 'treble-lines': { step: 2, clean: 0, total: 0, ms: 0 } } }, version: 1 })),
+  )
+  await page.goto('/lesson/treble-lines')
+  const band = page.getByTestId('midi-reach')
+  // no octave shift: the C below middle C up to the C above it
+  await expect(band).toHaveAttribute('data-low', '48')
+  await expect(band).toHaveAttribute('data-high', '72')
+
+  // the same note an octave away: accepted, with a word about the octave.
+  // An octave down keeps every treble-line target (E4 to F5) inside the starting band, so the band doesn't move yet
+  const target = midiOf(await targetPitch(page))
+  await play(page, target - 12)
+  const fb = page.getByTestId('feedback')
+  await expect(fb).toHaveAttribute('data-correct', 'true')
+  await expect(fb).toContainText('one octave lower')
+  await expect(band).toHaveAttribute('data-low', '48')
+  await expect(key(page, target)).toHaveAttribute('data-state', 'correct')
+
+  // a note above the top key means OCT + was pressed: the band moves up an octave
+  await play(page, 79)
+  await expect(band).toHaveAttribute('data-low', '60')
+  await expect(band).toHaveAttribute('data-high', '84')
+})
+
+test('clicking the screen piano in the wrong octave is still wrong', async ({ page }) => {
+  await freshStart(page)
+  await page.evaluate(() =>
+    localStorage.setItem('music-lessons', JSON.stringify({ state: { lastLesson: 'treble-lines', lessonPlace: { 'treble-lines': { step: 2, clean: 0, total: 0, ms: 0 } } }, version: 1 })),
+  )
+  await page.goto('/lesson/treble-lines')
+  const target = midiOf(await targetPitch(page))
+  await pressKey(page, target > 70 ? target - 12 : target + 12)
+  await expect(page.getByTestId('feedback')).toHaveAttribute('data-correct', 'false')
 })

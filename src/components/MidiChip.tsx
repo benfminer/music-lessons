@@ -74,6 +74,7 @@ function MidiHelp({ status }: MidiHelpProps) {
         <p className="font-display text-lg">{status.names.join(', ')} connected</p>
         <p className="mt-2 text-soft">Play any key: it works everywhere the on-screen piano does, including answering questions. Pads and keys also count as taps in rhythm practice. The sustain pedal works too.</p>
         <p className="mt-2 text-soft"><b className="text-text">Tip for the MPK mini Play:</b> it has its own speaker. Turn its volume knob all the way down so you only hear the app's piano.</p>
+        <p className="mt-2 text-soft"><b className="text-text">Octaves:</b> the orange bar over the on-screen piano shows which keys your keyboard reaches. It moves after you press OCT - or OCT + and play a note. With both OCT lights off, middle C is the white key in the center.</p>
       </>
     )
   if (status.kind === 'unsupported')

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { playNote } from '../../audio/engine'
+import type { PressSource } from '../../components/piano/Piano'
 import { diatonicIndex, fromMidi, LETTERS, pitchName, toMidi, type Letter, type Pitch } from '../../theory/pitch'
 import { staffPosition } from '../../theory/staff'
 import type { ExerciseModule, ExerciseProps } from '../types'
-import { describeOctave, explainNoteMiss, generateNote, keyReminder, noteClef, noteHints, noteKey, notePitch, noteReinforce, similarNote } from './noteLogic'
+import { describeOctave, explainNoteMiss, generateNote, keyReminder, noteClef, noteHints, noteKey, notePitch, noteReinforce, octaveSlip, similarNote } from './noteLogic'
 import { NoteStage } from './NoteStage'
 
 const shared = { generate: generateNote, similar: similarNote, hints: noteHints }
@@ -65,8 +66,14 @@ function FindKey({ q, hintLevel, answered, onAnswer }: ExerciseProps) {
   const target = notePitch(q)
   const [picked, setPicked] = useState<Pitch | null>(null)
   usePlayOnShow(q, false)
-  const press = (midi: number) => {
+  const press = (midi: number, source: PressSource) => {
     if (answered) return
+    const slip = source === 'midi' ? octaveSlip(target, midi) : null
+    if (slip) {
+      setPicked(null)
+      onAnswer({ correct: true, headline: `Yes, that's ${pitchName(target)}.`, detail: slip })
+      return
+    }
     const ok = midi === toMidi(target)
     const p = fromMidi(midi, target.acc < 0)
     setPicked(ok ? null : p)
@@ -82,7 +89,7 @@ function FindKey({ q, hintLevel, answered, onAnswer }: ExerciseProps) {
           : { correct: false, headline: `That key is ${pitchName(p, false)}. The note is ${pitchName(target, false)}.`, detail: explainNoteMiss(target, p, noteClef(q), true) },
     )
   }
-  return <NoteStage q={q} hintLevel={hintLevel} answered={!!answered} picked={picked} onKey={press} caption="Find this exact note on the keyboard. The octave counts." />
+  return <NoteStage q={q} hintLevel={hintLevel} answered={!!answered} picked={picked} onKey={press} caption="Find this exact note on the keyboard, in the right octave." />
 }
 
 function PlaceNote({ q, hintLevel, answered, onAnswer }: ExerciseProps) {

@@ -1,5 +1,5 @@
 import { playNote } from '../../audio/engine'
-import { Piano, type KeyState } from '../../components/piano/Piano'
+import { Piano, type KeyState, type PressSource } from '../../components/piano/Piano'
 import { Staff } from '../../components/staff/Staff'
 import type { StaffNote } from '../../components/staff/types'
 import { Paper } from '../../components/ui/controls'
@@ -19,7 +19,7 @@ export interface NoteStageProps {
   /** hide the target until answered (placeNote) */
   hideTarget?: boolean
   onStaffAdd?: (p: Pitch) => void
-  onKey?: (midi: number) => void
+  onKey?: (midi: number, source: PressSource) => void
   caption?: string
 }
 
