@@ -7,6 +7,7 @@ import { ACHIEVEMENTS, masteryLevel, streakInfo, useStore } from '../state/store
 import { DRILLED_KEYS, keyLabel } from '../theory/keys'
 import { ActivityGrid } from './progress/ActivityGrid'
 import { MasteryStaff } from './progress/MasteryStaff'
+import { MoveProgress } from './progress/MoveProgress'
 
 const SKILLS: { label: string; keys: [string, string][] }[] = [
   { label: 'Intervals', keys: [['iv:M2', '2nd'], ['iv:m3', 'm3'], ['iv:M3', 'M3'], ['iv:P4', '4th'], ['iv:P5', '5th'], ['iv:M6', '6th'], ['iv:P8', 'Octave']] },
@@ -103,9 +104,12 @@ export function ProgressPage() {
         </div>
       </section>
 
+      <MoveProgress />
+
       <section className="flex flex-wrap items-center gap-6 rounded-[24px] bg-panel p-5">
         <h2 className="font-semibold">Settings</h2>
         <Toggle checked={s.settings.timed} onChange={(v) => s.setSetting('timed', v)} label="Show a timer during practice" />
+        <Toggle checked={s.settings.unlockAll} onChange={(v) => s.setSetting('unlockAll', v)} label="Unlock all lessons" />
         <div className="ml-auto">
           {confirmReset ? (
             <span className="flex items-center gap-2 text-sm">Erase all progress?

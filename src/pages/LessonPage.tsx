@@ -17,6 +17,7 @@ export function LessonPage() {
   const { id = '' } = useParams()
   const level = findLevel(id)
   const levels = useStore((s) => s.levels)
+  const unlockAll = useStore((s) => s.settings.unlockAll)
   const place = useStore((s) => s.lessonPlace[id]) ?? EMPTY
   const setPlace = useStore((s) => s.setLessonPlace)
   const finishLevel = useStore((s) => s.finishLevel)
@@ -26,7 +27,7 @@ export function LessonPage() {
   const [review, setReview] = useState<number | null>(null)
 
   if (!level) return <Navigate to="/" replace />
-  if (!levelUnlocked(id, levels)) return <Navigate to="/" replace />
+  if (!unlockAll && !levelUnlocked(id, levels)) return <Navigate to="/" replace />
 
   const current = review ?? Math.min(place.step, level.steps.length - 1)
   const step = level.steps[current]

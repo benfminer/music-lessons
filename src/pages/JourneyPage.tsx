@@ -12,6 +12,7 @@ export function JourneyPage() {
   const levels = useStore((s) => s.levels)
   const places = useStore((s) => s.lessonPlace)
   const lastLesson = useStore((s) => s.lastLesson)
+  const unlockAll = useStore((s) => s.settings.unlockAll)
   const next = nextLevelId(levels)
   const resumeId = lastLesson && places[lastLesson]?.step ? lastLesson : next
   const resume = resumeId ? findLevel(resumeId) : null
@@ -50,7 +51,7 @@ export function JourneyPage() {
         </div>
 
         {WORLDS.map((w, wi) => {
-          const open = worldUnlocked(w.id, levels)
+          const open = unlockAll || worldUnlocked(w.id, levels)
           const req = WORLDS.find((x) => x.id === w.requires)
           const done = w.levels.filter((l) => levels[l.id]?.completed).length
           return (
@@ -72,7 +73,7 @@ export function JourneyPage() {
               </div>
               <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {w.levels.map((l, i) => (
-                  <LevelCard key={l.id} level={l} index={i} progress={levels[l.id]} unlocked={levelUnlocked(l.id, levels)} isNext={l.id === next} inProgressStep={places[l.id]?.step} />
+                  <LevelCard key={l.id} level={l} index={i} progress={levels[l.id]} unlocked={unlockAll || levelUnlocked(l.id, levels)} isNext={l.id === next} inProgressStep={places[l.id]?.step} />
                 ))}
               </div>
             </section>

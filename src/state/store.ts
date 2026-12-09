@@ -36,6 +36,8 @@ export interface Settings {
   showNoteNames: boolean
   labelKeys: boolean
   dailyGoalMin: number
+  /** open every lesson regardless of progress, e.g. on a new computer */
+  unlockAll: boolean
 }
 
 /** Where the learner is inside a level, including scores from practice steps already done. */
@@ -65,7 +67,7 @@ export interface Achievement {
   at: number
 }
 
-interface State {
+export interface State {
   settings: Settings
   levels: Record<string, LevelProgress>
   mastery: Record<string, MasteryStat>
@@ -102,8 +104,8 @@ export function starsFor(accuracy: number): number {
   return 0
 }
 
-const initial = {
-  settings: { mode: 'learning' as Mode, timed: false, showNoteNames: false, labelKeys: true, dailyGoalMin: 5 },
+export const initial = {
+  settings: { mode: 'learning' as Mode, timed: false, showNoteNames: false, labelKeys: true, dailyGoalMin: 5, unlockAll: false },
   levels: {},
   mastery: {},
   days: {},
@@ -215,7 +217,7 @@ export const useStore = create<State>()(
       // fill in any new playground fields for people with older saved state
       merge: (saved, current) => {
         const s = saved as Partial<State>
-        return { ...current, ...s, playground: { ...current.playground, ...s?.playground } }
+        return { ...current, ...s, settings: { ...current.settings, ...s?.settings }, playground: { ...current.playground, ...s?.playground } }
       },
     },
   ),
