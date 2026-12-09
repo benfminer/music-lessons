@@ -16,7 +16,7 @@ function LessonRoute() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <AppHeader />
       <main className="mx-auto max-w-[1240px] px-5 pb-32 pt-12 sm:px-8">
         <Routes>

@@ -45,7 +45,7 @@ export function preloadSamples(): Promise<void> {
   loadPromise = new Promise((resolve) => {
     sampler = new Tone.Sampler({
       urls,
-      baseUrl: '/samples/',
+      baseUrl: `${import.meta.env.BASE_URL}samples/`,
       release: 1.2,
       onload: () => {
         setStatus(Tone.getContext().state === 'running' ? 'ready' : 'locked')
